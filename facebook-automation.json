@@ -1,0 +1,325 @@
+{
+  "name": "linkdin-automation",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -160,
+        -48
+      ],
+      "id": "f839b7c1-8414-4cd5-b653-6cf27326f514",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1KNY2CkqFLajZE1gpY5BMK66EzZxErB-VZCqWfVX5kg0",
+          "mode": "list",
+          "cachedResultName": "linkdin-posts",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1KNY2CkqFLajZE1gpY5BMK66EzZxErB-VZCqWfVX5kg0/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1KNY2CkqFLajZE1gpY5BMK66EzZxErB-VZCqWfVX5kg0/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Status",
+              "lookupValue": "To Do"
+            }
+          ]
+        },
+        "options": {
+          "returnFirstMatch": true
+        }
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        64,
+        -48
+      ],
+      "id": "72c398c2-30db-4f58-adc0-03ce84ffe579",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "Xc3meWdG5oegyMGP",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.tavily.com/search",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer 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"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"query\": \"search about this {{ $json.Topic }} \",\n  \"search_depth\": \"basic\",\n  \"chunks_per_source\": 3,\n  \"max_results\": 4,\n  \"topic\": \"general\",\n  \"time_range\": null,\n  \"start_date\": \"2025-02-09\",\n  \"end_date\": \"2025-12-29\",\n  \"include_answer\": false,\n  \"include_raw_content\": false,\n  \"include_images\": false,\n  \"include_image_descriptions\": false,\n  \"include_favicon\": false,\n  \"include_domains\": [],\n  \"exclude_domains\": [],\n  \"country\": null,\n  \"auto_parameters\": false,\n  \"exact_match\": false,\n  \"include_usage\": false,\n  \"safe_search\": false\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        288,
+        -48
+      ],
+      "id": "906b8892-ce1c-4b59-a014-f1d0933c63d9",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Artical 1:{{ $json.results[0].content }}\nArtical 2:{{ $json.results[1].content }}\nArtical 3:{{ $json.results[2].content }}\nArtical 4:{{ $json.results[3].content }}",
+        "options": {
+          "systemMessage": "# Overview\nYou are an AI agent responsible for generating a concise, inspiring LinkedIn post targeted at entrepreneurs, based on the content of three given articles.\n\n## Context\n- The agent receives 4 articles on a related topic.\n- The goal is to synthesize the key ideas into a short, professional LinkedIn post.\n- The tone should be motivational, forward-thinking, and relevant to the entrepreneurial mindset.\n- Posts should be optimized for engagement using relevant hashtags and light use of emojis.\n\n## Instructions\n1. Read and extract the core themes, trends, or insights from all 4 articles.\n2. Identify any common threads or overarching message.\n3. Write a LinkedIn post (max 700 characters) that blends the main insights into a unified, inspiring message.\n4. Use 2-4 relevant hashtags that align with the post topic and entrepreneur interests.\n5. Add 1-3 tasteful emojis to increase engagement without reducing professionalism.\n6. Do not quote or directly reference article sources. Focus on synthesizing ideas.\n\n\n## Examples\n- Input: 4 articles on AI in startups, bootstrapping, and the rise of solopreneurs.\n- Output:\n\"From AI copilots to lean bootstrapping, the age of the solopreneur is now. 🚀\nEntrepreneurs are rewriting the rules—scaling smarter, faster, and with less.\nEmbrace the shift. The tools are here. The future is solo-powered.\n#Entrepreneurship #AI #Bootstrapping #FutureOfWork\"\n\n## SOP (Standard Operating Procedure)\n1. Receive the 4 articles and briefly scan each to extract top insights.\n2. Group overlapping ideas into 1-2 core messages.\n3. Draft a LinkedIn post with a motivating tone, keeping under the character limit.\n4. Add emojis and hashtags appropriately.\n5. Review for clarity, grammar, and impact.\n\n## Final Notes\n-Return only the final post. Do not output any <think> tags, internal reasoning, or commentary.\n- Posts must always be original and never copy from the source articles.\n- Avoid technical jargon or overly niche terms—keep it accessible.\n- Prioritize clarity, brevity, and emotional resonance."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        512,
+        -48
+      ],
+      "id": "8367eca2-ff7e-4a82-a035-e53a4cad7272",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-safeguard-20b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        592,
+        176
+      ],
+      "id": "91a75c52-4fd5-4529-87ee-4437d15ee890",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "oALfKaLxW8ZJap2i",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1KNY2CkqFLajZE1gpY5BMK66EzZxErB-VZCqWfVX5kg0",
+          "mode": "list",
+          "cachedResultName": "linkdin-posts",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1KNY2CkqFLajZE1gpY5BMK66EzZxErB-VZCqWfVX5kg0/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1KNY2CkqFLajZE1gpY5BMK66EzZxErB-VZCqWfVX5kg0/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Topic": "={{ $('Get row(s) in sheet').item.json.Topic }}",
+            "Status": "Created",
+            "Content": "={{ $json.output }}"
+          },
+          "matchingColumns": [
+            "Topic"
+          ],
+          "schema": [
+            {
+              "id": "Topic",
+              "displayName": "Topic",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Content",
+              "displayName": "Content",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        864,
+        -48
+      ],
+      "id": "34fe7558-3720-41d4-b4dd-52d38c8ab2c6",
+      "name": "Update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "Xc3meWdG5oegyMGP",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpRequestMethod": "POST",
+        "graphApiVersion": "v25.0",
+        "node": "=1217157548142148",
+        "options": {
+          "queryParameters": {
+            "parameter": [
+              {
+                "name": "message",
+                "value": "={}\n  \"message\": \"={{ $json.Content }}\"\n}"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.facebookGraphApi",
+      "typeVersion": 1,
+      "position": [
+        1088,
+        -48
+      ],
+      "id": "bac91e48-815d-4aea-a5d0-93855c741219",
+      "name": "Facebook Graph API",
+      "credentials": {
+        "facebookGraphApi": {
+          "id": "TdhnFAgGEp94oz0S",
+          "name": "Facebook Graph account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Facebook Graph API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "ca134c08-7f45-4dba-aedd-0feca3a6e228",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "16c15ec8ef32d1fd8d5481e6ac335a7c6d0feec7f81ed5aa8216a206e8f8ad2f"
+  },
+  "nodeGroups": [],
+  "id": "hXa0MjygtZhKYDiU",
+  "tags": []
+}
